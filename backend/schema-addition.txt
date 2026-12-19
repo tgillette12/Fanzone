@@ -1,0 +1,22 @@
+
+// FanZone: separate tables preserve all existing survey data.
+import { pgTable as fzTable, text as fzText, integer as fzInt,
+  timestamp as fzTimestamp, primaryKey as fzPrimaryKey } from 'drizzle-orm/pg-core';
+
+export const fanZoneMatchups = fzTable('fanzone_matchups', {
+  id: fzText('id').primaryKey(),
+  league: fzText('league').notNull(),
+  away: fzText('away').notNull(),
+  home: fzText('home').notNull(),
+  startsAt: fzTimestamp('starts_at', { withTimezone: true }).notNull(),
+  resultAway: fzInt('result_away'),
+  resultHome: fzInt('result_home'),
+});
+
+export const fanZonePredictions = fzTable('fanzone_predictions', {
+  matchupId: fzText('matchup_id').notNull().references(() => fanZoneMatchups.id, { onDelete: 'cascade' }),
+  userId: fzInt('user_id').notNull().references(() => __USER_TABLE__.id, { onDelete: 'cascade' }),
+  pick: fzText('pick').notNull(),
+  scoreAway: fzInt('score_away'),
+  scoreHome: fzInt('score_home'),
+}, (t) => [fzPrimaryKey({ columns: [t.matchupId, t.userId] })]);
